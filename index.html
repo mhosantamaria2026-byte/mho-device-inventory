@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MHO Santa Maria — Device Inventory 2026</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f5f5f3;color:#1a1a1a;font-size:14px}
+nav{background:#fff;border-bottom:1px solid #e5e5e0;padding:0 24px;display:flex;align-items:center;justify-content:space-between;height:52px;position:sticky;top:0;z-index:10}
+.nav-brand{display:flex;align-items:center;gap:10px}
+.nav-logo{width:28px;height:28px;background:#0f6e56;border-radius:6px;display:flex;align-items:center;justify-content:center}
+.nav-logo svg{width:16px;height:16px;fill:#fff}
+.nav-title{font-size:14px;font-weight:600;color:#1a1a1a}
+.nav-sub{font-size:12px;color:#888;margin-top:1px}
+.nav-badge{font-size:11px;background:#e8f5ee;color:#0f6e56;padding:3px 10px;border-radius:100px;font-weight:500}
+main{max-width:1100px;margin:0 auto;padding:24px 24px 48px}
+.page-header{margin-bottom:24px}
+.page-header h1{font-size:22px;font-weight:600;margin-bottom:4px}
+.page-header p{font-size:13px;color:#666}
+.controls{display:flex;align-items:center;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.controls select{padding:7px 12px;border:1px solid #ddd;border-radius:8px;font-size:13px;background:#fff;cursor:pointer;min-width:220px}
+.controls select:focus{outline:2px solid #0f6e56;outline-offset:1px}
+.item-count{font-size:13px;color:#888}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:24px}
+.stat{background:#fff;border-radius:10px;padding:14px 18px;border:1px solid #e5e5e0}
+.stat-lbl{font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.stat-val{font-size:28px;font-weight:600;line-height:1}
+.stat-sub{font-size:12px;color:#aaa;margin-top:4px}
+.c-green{color:#1a7a4a}.c-amber{color:#b06000}.c-red{color:#c0392b}
+.units-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;margin-bottom:8px}
+.ucard{background:#fff;border:1px solid #e5e5e0;border-radius:10px;padding:14px 16px;cursor:pointer;transition:all .15s}
+.ucard:hover{border-color:#0f6e56;box-shadow:0 2px 8px rgba(15,110,86,.1)}
+.ucard-name{font-size:14px;font-weight:600;margin-bottom:2px}
+.ucard-count{font-size:12px;color:#999;margin-bottom:10px}
+.cbar{height:6px;border-radius:3px;overflow:hidden;display:flex;gap:1px;background:#eee}
+.cbar div{height:100%}
+.uc-stats{display:flex;gap:10px;margin-top:8px;font-size:11px}
+.legend{display:flex;gap:16px;font-size:12px;color:#888;margin-top:12px}
+.legend span{display:flex;align-items:center;gap:5px}
+.dot{width:10px;height:10px;border-radius:2px;flex-shrink:0}
+.facs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.fb{font-size:12px;padding:5px 13px;border-radius:100px;border:1px solid #ddd;background:#fff;cursor:pointer;color:#555;transition:all .1s}
+.fb.on{background:#0f6e56;color:#fff;border-color:#0f6e56}
+.pr-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:8px;font-size:12px;font-weight:500;margin-bottom:16px}
+.pr-ok{background:#e8f5ee;color:#0f6e56}
+.pr-pt{background:#fff8e6;color:#b06000}
+.pr-mn{background:#fff0f0;color:#c0392b}
+.table-wrap{background:#fff;border:1px solid #e5e5e0;border-radius:10px;overflow:hidden;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{padding:10px 14px;text-align:left;font-weight:500;font-size:11px;color:#888;text-transform:uppercase;letter-spacing:.5px;background:#fafaf8;border-bottom:1px solid #e5e5e0;white-space:nowrap}
+td{padding:9px 14px;border-bottom:1px solid #f0f0ec;vertical-align:top}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#fafaf8}
+.bdg{display:inline-block;font-size:11px;font-weight:600;padding:2px 9px;border-radius:100px;white-space:nowrap}
+.b5{background:#d4edda;color:#155724}.b4{background:#d1f0e8;color:#0c5a44}.b3{background:#fff3cd;color:#7d4e00}
+.b2{background:#fde8d8;color:#7a2d00}.b1{background:#fddede;color:#7a1e1e}.b0{background:#c0392b;color:#fff}
+.flg{font-size:10px;background:#fff3cd;color:#7d4e00;border-radius:4px;padding:1px 5px;margin-right:4px;font-weight:600}
+.item-name{font-weight:600}
+.text-muted{color:#888}
+.footer{text-align:center;font-size:12px;color:#aaa;margin-top:32px;padding-top:20px;border-top:1px solid #e5e5e0}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <div class="nav-logo">
+      <svg viewBox="0 0 24 24"><path d="M20 7H4a2 2 0 00-2 2v10a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2zM4 19V9h16v10H4zM12 3H8v2h8V3h-4z"/></svg>
+    </div>
+    <div>
+      <div class="nav-title">MHO Santa Maria</div>
+      <div class="nav-sub">Electronics &amp; Device Inventory</div>
+    </div>
+  </div>
+  <span class="nav-badge">2026 · View only</span>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h1>Device Inventory Dashboard</h1>
+    <p>Municipal Health Office, Santa Maria, Bulacan &nbsp;·&nbsp; 15 health units &nbsp;·&nbsp; As of May 2026</p>
+  </div>
+
+  <div id="root"></div>
+
+  <div class="footer">MHO Santa Maria &nbsp;·&nbsp; Electronics &amp; Device Inventory 2026 &nbsp;·&nbsp; View only &nbsp;·&nbsp; Managed by MHO</div>
+</main>
+
+<script>
+const D=[
+  {u:"ABTC",f:"ABTC Main",i:"Desktop",m:"ACER B88G4CL (MS 7E44)",y:2025,s:"LGU",c:4,l:"RHU 1",r:""},
+  {u:"ABTC",f:"ABTC Main",i:"Laptop",m:"ACER ASPIRE LITE 15 (N24B4)",y:2025,s:"LGU",c:5,l:"RHU 1",r:""},
+  {u:"ABTC",f:"ABTC Main",i:"Printer",m:"EPSON L3210",y:2024,s:"LGU",c:3,l:"RHU 1",r:""},
+  {u:"ABTC",f:"ABTC Main",i:"Laptop",m:"ACER ASPIRE 3 15 (N22C6)",y:2024,s:"LGU",c:4,l:"RHU 1",r:""},
+  {u:"Dental",f:"Dental Main",i:"Printer",m:"EPSON L3210",y:2025,s:"LGU",c:4,l:"RHU 1",r:""},
+  {u:"Dental",f:"Dental Main",i:"Laptop",m:"ACER ASPIRE LITE B 15",y:2025,s:"LGU",c:4,l:"RHU 1",r:""},
+  {u:"Laboratory",f:"Laboratory Main",i:"Printer",m:"EPSON L3210",y:2021,s:"LGU",c:2,l:"RHU 1",r:""},
+  {u:"Laboratory",f:"Laboratory Main",i:"Laptop",m:"LENOVO IDEAPAD 3",y:2021,s:"LGU",c:3,l:"RHU 1",r:""},
+  {u:"Laboratory",f:"Laboratory Main",i:"Laptop",m:"ACER ASPIRE LITE",y:2025,s:"LGU",c:3,l:"RHU 1",r:""},
+  {u:"MESU",f:"MESU Main",i:"Printer",m:"EPSON L360",y:2020,s:"LGU",c:3,l:"MESU Poblacion",r:"Scanner not working; ink incompatible"},
+  {u:"MESU",f:"MESU Main",i:"Printer",m:"EPSON L3210",y:2022,s:"LGU",c:3,l:"MESU Poblacion",r:""},
+  {u:"MESU",f:"MESU Main",i:"Printer",m:"EPSON L3210",y:2023,s:"LGU",c:3,l:"MESU Poblacion",r:""},
+  {u:"MESU",f:"MESU Main",i:"Printer",m:"EPSON L3210",y:2025,s:"PBSP",c:3,l:"MESU Poblacion",r:""},
+  {u:"MESU",f:"MESU Main",i:"Laptop",m:"ACER ASPIRE 5",y:2024,s:"LGU",c:3,l:"MESU Poblacion",r:""},
+  {u:"MESU",f:"MESU Main",i:"Laptop",m:"ACER ASPIRE LITE 14",y:2025,s:"PBSP",c:3,l:"MESU Poblacion",r:""},
+  {u:"MESU",f:"MESU Main",i:"Projector",m:"EPSON EB-69",y:2023,s:"LGU",c:3,l:"MESU Poblacion",r:""},
+  {u:"MESU",f:"MESU Main",i:"Cellphone",m:"REDMI 14C",y:2025,s:"PBSP",c:3,l:"MESU Poblacion",r:""},
+  {u:"MESU",f:"MESU Main",i:"Router",m:"TP-LINK ARCHER C24",y:2021,s:"LGU",c:3,l:"MESU Poblacion",r:""},
+  {u:"MESU",f:"MESU Main",i:"Desktop",m:"Windows 11 Pro",y:2025,s:"LGU",c:3,l:"MESU Poblacion",r:"No internet; not yet in use"},
+  {u:"MESU",f:"MESU Main",i:"Desktop",m:"Windows 11 Pro",y:2025,s:"LGU",c:3,l:"MESU Poblacion",r:"No internet; not yet in use"},
+  {u:"MESU",f:"MESU Main",i:"Desktop",m:"Windows 11 Pro",y:2025,s:"LGU",c:3,l:"MESU Poblacion",r:"No internet; not yet in use"},
+  {u:"MESU",f:"MESU Main",i:"Desktop",m:"Windows 10",y:2023,s:"LGU",c:3,l:"MESU Poblacion",r:""},
+  {u:"MESU",f:"MESU Main",i:"Desktop",m:"Windows 10",y:2022,s:"LGU",c:3,l:"MESU Poblacion",r:""},
+  {u:"MESU",f:"MESU Main",i:"Desktop",m:"Windows 10",y:2022,s:"LGU",c:3,l:"MESU Poblacion",r:""},
+  {u:"Population",f:"Population Main",i:"Desktop (Monitor)",m:"ACER",y:2025,s:"",c:4,l:"",r:"Functional"},
+  {u:"Population",f:"Population Main",i:"Desktop (Monitor)",m:"AOC",y:2022,s:"",c:4,l:"",r:"Functional"},
+  {u:"Population",f:"Population Main",i:"Printer",m:"EPSON L5290",y:2025,s:"",c:4,l:"",r:"Functional"},
+  {u:"Population",f:"Population Main",i:"Printer",m:"EPSON L3210",y:2022,s:"",c:4,l:"",r:"Functional"},
+  {u:"Population",f:"Population Main",i:"CPU",m:"Neutron Android",y:2022,s:"",c:4,l:"",r:"Functional"},
+  {u:"Population",f:"Population Main",i:"CPU",m:"Neutron Fit",y:2025,s:"",c:4,l:"",r:"Functional"},
+  {u:"Population",f:"Population Main",i:"Laptop",m:"ASUS VIVOBOOK",y:2025,s:"",c:4,l:"",r:"Functional"},
+  {u:"Population",f:"Teen Center (San Gabriel)",i:"Desktop (Monitor)",m:"LG Monitor",y:2026,s:"LGU",c:5,l:"Teen Center / San Gabriel",r:"Working"},
+  {u:"Population",f:"Teen Center (San Gabriel)",i:"CPU",m:"Neutron Odyssey",y:2026,s:"LGU",c:5,l:"Teen Center / San Gabriel",r:"Working"},
+  {u:"Population",f:"Teen Center (San Gabriel)",i:"Bluetooth Speaker",m:"Konzert Disco Robo",y:2026,s:"LGU",c:5,l:"Teen Center / San Gabriel",r:"Working"},
+  {u:"Population",f:"Teen Center (San Gabriel)",i:"Printer",m:"EPSON EcoTank L5290",y:2026,s:"LGU",c:5,l:"Teen Center / San Gabriel",r:"Working"},
+  {u:"Population",f:"Teen Center (San Gabriel)",i:"Smart Television",m:"Samsung Crystal UHD 43\"",y:2026,s:"LGU",c:5,l:"Teen Center / San Gabriel",r:"Working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Printer",m:"EPSON L3210",y:2025,s:"LGU",c:4,l:"RHU 1 Main",r:"Scanner working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Printer",m:"EPSON L3210",y:2025,s:"LGU",c:4,l:"RHU 1 Main",r:"Scanner working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Laptop",m:"ACER",y:2024,s:"LGU",c:4,l:"RHU 1 Main",r:"Working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Laptop",m:"ACER",y:2024,s:"LGU",c:4,l:"RHU 1 Main",r:"Working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Laptop",m:"ACER ASPIRE 5",y:2024,s:"LGU",c:3,l:"RHU 1 Main",r:"Working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Desktop",m:"ACER Monitor / Neutron CPU",y:2026,s:"LGU",c:5,l:"RHU 1 Main",r:"Working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Cellphone",m:"REDMI",y:2025,s:"LGU",c:5,l:"RHU 1 Main",r:"Working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Laptop",m:"LENOVO",y:2016,s:"LGU",c:2,l:"RHU 1 Main",r:"Still functional"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Laptop",m:"ASUS",y:2026,s:"LGU",c:5,l:"RHU 1 Main",r:"Working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Tablet",m:"SAMSUNG TAB S10",y:2026,s:"LGU",c:5,l:"RHU 1 Main",r:"Working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Tablet",m:"SAMSUNG TAB S10",y:2026,s:"LGU",c:5,l:"RHU 1 Main",r:"Working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Printer",m:"EPSON L3210",y:2024,s:"LGU",c:0,l:"RHU 1 Main",r:"Not working"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"Monitor",m:"PHILIPS",y:2021,s:"LGU",c:1,l:"RHU 1 Main",r:"Screen problem"},
+  {u:"RHU 1",f:"RHU 1 Main",i:"CPU",m:"ACER",y:2019,s:"LGU",c:0,l:"RHU 1 Main",r:"OS and hard drive problem"},
+  {u:"RHU 1",f:"Bagbaguin BHS",i:"Cellphone",m:"REDMI 14C",y:2025,s:"LGU",c:5,l:"Bagbaguin BHS",r:"Working"},
+  {u:"RHU 1",f:"Lalakhan-Manggahan BHS",i:"Cellphone",m:"REDMI 14C",y:2025,s:"LGU",c:5,l:"Lalakhan-Manggahan BHS",r:"Working"},
+  {u:"RHU 1",f:"Sta. Clara BHS",i:"Cellphone",m:"REDMI 14C",y:2025,s:"LGU",c:5,l:"Sta. Clara BHS",r:"Working"},
+  {u:"RHU 1",f:"Sta. Clara BHS",i:"Laptop",m:"ACER ASPIRE 5",y:2025,s:"LGU",c:5,l:"Sta. Clara BHS",r:"Working"},
+  {u:"RHU 2",f:"RHU 2 Main (Sto. Tomas)",i:"Printer",m:"EPSON L3210",y:2025,s:"LGU",c:5,l:"RHU 2 Main",r:""},
+  {u:"RHU 2",f:"RHU 2 Main (Sto. Tomas)",i:"Printer",m:"EPSON L5290",y:2025,s:"LGU",c:5,l:"RHU 2 Main",r:""},
+  {u:"RHU 2",f:"RHU 2 Main (Sto. Tomas)",i:"Laptop",m:"ACER ASPIRE",y:2025,s:"LGU",c:4,l:"RHU 2 Main",r:"Touchpad not working"},
+  {u:"RHU 2",f:"RHU 2 Main (Sto. Tomas)",i:"Laptop",m:"ACER ASPIRE",y:2025,s:"LGU",c:5,l:"RHU 2 Main",r:""},
+  {u:"RHU 2",f:"RHU 2 Main (Sto. Tomas)",i:"Laptop",m:"ACER ASPIRE",y:2025,s:"LGU",c:5,l:"RHU 2 Main",r:""},
+  {u:"RHU 2",f:"RHU 2 Main (Sto. Tomas)",i:"Laptop",m:"ACER ASPIRE A315-44A",y:2025,s:"LGU",c:4,l:"RHU 2 Main",r:"Touchpad not working"},
+  {u:"RHU 2",f:"RHU 2 Main (Sto. Tomas)",i:"Cellphone",m:"REDMI XIAOMI / HyperOS",y:2025,s:"LGU",c:5,l:"RHU 2 Main",r:""},
+  {u:"RHU 2",f:"RHU 2 Main (Sto. Tomas)",i:"Tablet",m:"SAMSUNG GALAXY TAB S10FE",y:2026,s:"LGU",c:1,l:"RHU 2 Main",r:""},
+  {u:"RHU 2",f:"San Gabriel BHS",i:"Laptop",m:"ACER ASPIRE",y:2026,s:"LGU",c:5,l:"San Gabriel BHS",r:""},
+  {u:"RHU 2",f:"San Gabriel BHS",i:"Cellphone",m:"REDMI XIAOMI / HyperOS",y:2025,s:"LGU",c:5,l:"San Gabriel BHS",r:""},
+  {u:"RHU 2",f:"Camangyanan BHS",i:"Cellphone",m:"REDMI XIAOMI / HyperOS",y:2025,s:"LGU",c:5,l:"Camangyanan BHS",r:""},
+  {u:"RHU 2",f:"Mahabang Parang BHS",i:"Cellphone",m:"REDMI XIAOMI / HyperOS",y:2025,s:"LGU",c:5,l:"Mahabang Parang BHS",r:""},
+  {u:"RHU 3",f:"RHU 3 Main (Pulong Buhangin)",i:"Printer",m:"EPSON L3210",y:2024,s:"LGU",c:3,l:"Pulong Buhangin",r:""},
+  {u:"RHU 3",f:"RHU 3 Main (Pulong Buhangin)",i:"Printer",m:"EPSON L5290",y:2025,s:"LGU",c:4,l:"Pulong Buhangin",r:""},
+  {u:"RHU 3",f:"RHU 3 Main (Pulong Buhangin)",i:"Laptop",m:"ACER ASPIRE 3",y:2024,s:"LGU",c:4,l:"Pulong Buhangin",r:""},
+  {u:"RHU 3",f:"RHU 3 Main (Pulong Buhangin)",i:"Laptop",m:"ACER ASPIRE 3",y:2024,s:"LGU",c:4,l:"Pulong Buhangin",r:""},
+  {u:"RHU 3",f:"RHU 3 Main (Pulong Buhangin)",i:"Laptop",m:"ACER LITE 15",y:2025,s:"LGU",c:4,l:"Pulong Buhangin",r:""},
+  {u:"RHU 3",f:"RHU 3 Main (Pulong Buhangin)",i:"Cellphone",m:"REDMI 14C",y:2025,s:"PBSP",c:5,l:"",r:"Location unspecified"},
+  {u:"RHU 3",f:"RHU 3 Main (Pulong Buhangin)",i:"Laptop",m:"ACER LITE 15",y:2025,s:"LGU",c:4,l:"Pulong Buhangin - Dental Section",r:""},
+  {u:"RHU 3",f:"RHU 3 Main (Pulong Buhangin)",i:"Laptop",m:"ACER ASPIRE 3",y:2025,s:"LGU",c:4,l:"Pulong Buhangin",r:""},
+  {u:"RHU 3",f:"Balasing BHS",i:"Laptop",m:"LENOVO",y:2019,s:"LGU",c:4,l:"Balasing BHS",r:""},
+  {u:"RHU 4",f:"Caypombo Health Center",i:"Printer",m:"CANON L3210",y:2023,s:"LGU",c:3,l:"Caypombo HC",r:"Power outlet loose"},
+  {u:"RHU 4",f:"Caypombo Health Center",i:"Laptop",m:"ACER ASPIRE LITE 15",y:2024,s:"LGU",c:5,l:"Caypombo HC",r:""},
+  {u:"RHU 4",f:"Caypombo Health Center",i:"Cellphone",m:"TECHNO SPARK",y:2025,s:"Brgy. Caypombo",c:4,l:"Caypombo HC",r:"Cannot make calls; possible SIM issue"},
+  {u:"RHU 4",f:"Caypombo Health Center",i:"Desktop",m:"AOC Computer Set",y:2023,s:"LGU",c:3,l:"Caypombo HC",r:"Slow"},
+  {u:"RHU 4",f:"Caypombo Health Center",i:"Desktop",m:"ASUS Computer Set",y:2023,s:"LGU",c:3,l:"Caypombo HC",r:"Slow"},
+  {u:"RHU 4",f:"Caypombo Health Center",i:"CCTV Camera",m:"EZVIZ CCTV",y:2026,s:"Brgy. Caypombo",c:5,l:"Caypombo HC",r:"[FLAG] Confirm if CCTV belongs in this inventory"},
+  {u:"RHU 4",f:"Caypombo Health Center",i:"Printer",m:"EPSON L5290",y:2025,s:"LGU",c:5,l:"Caypombo HC",r:""},
+  {u:"RHU 4",f:"Caypombo Health Center",i:"Desktop",m:"SAMSUNG Computer Set",y:2023,s:"LGU",c:1,l:"Caypombo HC",r:"Slow; frequently breaks; sent to MIS for repair"},
+  {u:"RHU 4",f:"Caypombo Health Center",i:"Laptop",m:"ACER ASPIRE A315-A4P",y:2025,s:"LGU",c:5,l:"Caypombo HC",r:""},
+  {u:"RHU 4",f:"Caypombo Health Center",i:"Cellphone",m:"REDMI 14C",y:2025,s:"MESU",c:5,l:"Caypombo HC",r:""},
+  {u:"RHU 4",f:"Guyong Health Center",i:"Laptop",m:"ACER ASPIRE AL15-42P",y:2025,s:"LGU",c:5,l:"Guyong HC",r:""},
+  {u:"RHU 4",f:"Guyong Health Center",i:"Printer",m:"EPSON L120",y:2024,s:"Brgy. Guyong",c:3,l:"Guyong HC",r:"Intermittently fails to turn on"},
+  {u:"RHU 4",f:"Guyong Health Center",i:"Cellphone",m:"REDMI 14C",y:2025,s:"MESU",c:5,l:"Guyong HC",r:""},
+  {u:"RHU 4",f:"Caysio Loob Health Center",i:"Cellphone",m:"REDMI 14C",y:2025,s:"MESU",c:5,l:"Caysio Loob HC",r:""},
+  {u:"RHU 4",f:"Caysio Loob Health Center",i:"Desktop",m:"N-VISION Computer Set",y:2024,s:"Brgy. Caysio",c:4,l:"Caysio Loob HC",r:"Slightly slow"},
+  {u:"RHU 4",f:"Silangan Health Center",i:"Printer",m:"CANON",y:2024,s:"Brgy. Silangan",c:1,l:"Silangan HC",r:"Non-functional"},
+  {u:"RHU 4",f:"Silangan Health Center",i:"Cellphone",m:"REDMI 14C",y:2025,s:"MESU",c:5,l:"Silangan HC",r:""},
+  {u:"RHU 4",f:"Silangan Health Center",i:"Desktop",m:"AOC Computer Set",y:2024,s:"Brgy. Silangan",c:3,l:"Silangan HC",r:"Not usable; slow"},
+  {u:"RHU 4",f:"Caysio Labas Health Center",i:"Desktop",m:"N-VISION Computer Set",y:2022,s:"Brgy. Caysio",c:4,l:"Caysio Labas HC",r:""},
+  {u:"RHU 4",f:"Mag-asawang Sapa Health Center",i:"Laptop",m:"ACER N22C6",y:2024,s:"LGU",c:5,l:"Mag-asawang Sapa HC",r:""},
+  {u:"RHU 4",f:"Mag-asawang Sapa Health Center",i:"Cellphone",m:"REDMI 14C",y:2025,s:"MESU",c:5,l:"Mag-asawang Sapa HC",r:""},
+  {u:"RHU 5",f:"RHU 5 Main",i:"Laptop",m:"ACER",y:2025,s:"MHO",c:5,l:"",r:""},
+  {u:"RHU 5",f:"RHU 5 Main",i:"Printer",m:"EPSON L5290",y:2025,s:"MHO",c:5,l:"",r:""},
+  {u:"RHU 5",f:"RHU 5 Main",i:"Laptop",m:"ACER",y:2025,s:"MHO",c:5,l:"",r:""},
+  {u:"RHU 5",f:"RHU 5 Main",i:"Laptop",m:"ACER",y:2025,s:"MHO",c:5,l:"",r:""},
+  {u:"RHU 5",f:"RHU 5 Main",i:"Printer",m:"EPSON",y:2024,s:"MHO",c:5,l:"",r:""},
+  {u:"RHU 6",f:"RHU 6 Main (Tumana)",i:"Laptop",m:"ACER ASPIRE LITE 15",y:2024,s:"LGU",c:5,l:"",r:""},
+  {u:"RHU 6",f:"RHU 6 Main (Tumana)",i:"Printer",m:"EPSON L3210",y:2021,s:"LGU",c:1,l:"",r:""},
+  {u:"RHU 6",f:"RHU 6 Main (Tumana)",i:"Printer",m:"EPSON L3210",y:2024,s:"LGU",c:1,l:"",r:""},
+  {u:"RHU 6",f:"RHU 6 Main (Tumana)",i:"Cellphone",m:"REDMI 2409BRN2CA",y:2025,s:"MESU",c:4,l:"",r:""},
+  {u:"Sanitation",f:"Sanitation Main",i:"Printer",m:"EPSON L320",y:2019,s:"LGU",c:3,l:"",r:"Scanner does not work; undergoes repair"},
+  {u:"Sanitation",f:"Sanitation Main",i:"Printer",m:"EPSON L320",y:2017,s:"LGU",c:3,l:"",r:"Still being used; undergoes repair"},
+  {u:"Sanitation",f:"Sanitation Main",i:"Printer",m:"EPSON L320",y:2017,s:"LGU",c:3,l:"",r:"Still being used; undergoes repair"},
+  {u:"Sanitation",f:"Sanitation Main",i:"Printer",m:"EPSON L320",y:2025,s:"LGU",c:5,l:"",r:""},
+  {u:"Sanitation",f:"Sanitation Main",i:"Printer",m:"EPSON L320",y:2025,s:"LGU",c:5,l:"",r:""},
+  {u:"Sanitation",f:"Sanitation Main",i:"Tablet",m:"Samsung Galaxy Tab S10 FE",y:2025,s:"LGU",c:5,l:"",r:""},
+  {u:"Sanitation",f:"Sanitation Main",i:"Tablet",m:"Samsung Galaxy Tab S10 FE",y:2025,s:"LGU",c:5,l:"",r:""},
+  {u:"Sanitation",f:"Sanitation Main",i:"Desktop",m:"ACER Monitor / Neutron Fit CPU",y:2023,s:"LGU",c:5,l:"",r:""},
+  {u:"Sanitation",f:"Sanitation Main",i:"Desktop",m:"ACER Monitor / Neutron Fit CPU",y:2023,s:"LGU",c:5,l:"",r:""},
+  {u:"Sanitation",f:"Sanitation Main",i:"Desktop",m:"ORION Monitor / Neutron Android",y:2021,s:"LGU",c:4,l:"",r:""},
+  {u:"Sanitation",f:"Sanitation Main",i:"Desktop",m:"HP Monitor / Neutron Android CPU",y:2022,s:"LGU",c:4,l:"",r:""},
+  {u:"Sanitation",f:"Sanitation Main",i:"Desktop",m:"ACER Monitor / Neutron Fit CPU",y:2025,s:"LGU",c:5,l:"",r:""},
+  {u:"SHC",f:"SHC Main (San Gabriel)",i:"Laptop",m:"ACER ASPIRE AL15-42P",y:2025,s:"LGU",c:5,l:"SHC San Gabriel",r:""},
+  {u:"SHC",f:"SHC Main (San Gabriel)",i:"Laptop",m:"ACER ASPIRE 3-15",y:2025,s:"LGU",c:5,l:"SHC San Gabriel",r:""},
+  {u:"SHC",f:"SHC Main (San Gabriel)",i:"Cellphone",m:"HONOR X9C (BRP-NX1)",y:2025,s:"LGU",c:5,l:"SHC San Gabriel",r:""},
+  {u:"SHC",f:"SHC Main (San Gabriel)",i:"Sound System",m:"HOMO HM 912",y:2025,s:"Personal donation",c:5,l:"SHC San Gabriel",r:""},
+  {u:"TB DOTS",f:"TB DOTS Main",i:"Printer",m:"EPSON L5290",y:2025,s:"LGU",c:2,l:"Poblacion",r:""},
+  {u:"TB DOTS",f:"TB DOTS Main",i:"Laptop",m:"ACER ASPIRE LITE 15",y:2025,s:"LGU",c:4,l:"Poblacion",r:""},
+  {u:"TB DOTS",f:"TB DOTS Main",i:"Laptop",m:"ACER ASPIRE 3",y:2025,s:"LGU",c:3,l:"Poblacion",r:""},
+  {u:"Therapy",f:"Therapy Main",i:"Printer",m:"EPSON L5290",y:2024,s:"LGU",c:3,l:"Physical Therapy",r:"Scanner working"},
+  {u:"Therapy",f:"Therapy Main",i:"Laptop",m:"ACER",y:2024,s:"LGU",c:3,l:"Physical Therapy",r:"Working"},
+  {u:"Therapy",f:"Therapy Main",i:"Television",m:"SAMSUNG",y:null,s:"LGU",c:3,l:"Physical Therapy",r:"Working; year not specified"},
+];
+
+const UNITS=["RHU 1","RHU 2","RHU 3","RHU 4","RHU 5","RHU 6","ABTC","Dental","Laboratory","MESU","Population","Sanitation","SHC","TB DOTS","Therapy"];
+const CL=["Non-functional","Very poor","Poor","Fair","Good","Like new"];
+const PT=["Laptop","Desktop","Desktop (Monitor)","CPU","Tablet"];
+let CU="all",CF="all",CFS=[];
+
+function bdg(c){return`<span class="bdg b${c}">${c} — ${CL[c]}</span>`}
+function getPR(items){
+  const n=items.filter(d=>PT.includes(d.i)&&d.c>=3).length;
+  if(n>=4)return{k:"pr-ok",t:`✓ Paperless-ready · ${n} working computing devices`};
+  if(n>=2)return{k:"pr-pt",t:`⚡ Partially ready · ${n} working computing devices`};
+  return{k:"pr-mn",t:`⚠ Minimal readiness · ${n} working computing device${n!==1?"s":""}`};
+}
+function mkSel(v){
+  return`<select onchange="go(this.value)"><option value="all"${v==="all"?" selected":""}>All units — overview</option>${UNITS.map(u=>`<option value="${u}"${u===v?" selected":""}>${u}</option>`).join("")}</select>`;
+}
+
+function renderAll(){
+  const tot=D.length,g=D.filter(d=>d.c>=3).length,a=D.filter(d=>d.c>=1&&d.c<3).length,b=D.filter(d=>d.c===0).length;
+  let h=`<div class="controls">${mkSel("all")}<span class="item-count">${tot} items · 15 units</span></div>
+  <div class="stats">
+    <div class="stat"><div class="stat-lbl">Total items</div><div class="stat-val">${tot}</div><div class="stat-sub">all 15 units</div></div>
+    <div class="stat"><div class="stat-lbl">Operational</div><div class="stat-val c-green">${g}</div><div class="stat-sub">${Math.round(g/tot*100)}% · score 3–5</div></div>
+    <div class="stat"><div class="stat-lbl">Needs attention</div><div class="stat-val c-amber">${a}</div><div class="stat-sub">${Math.round(a/tot*100)}% · score 1–2</div></div>
+    <div class="stat"><div class="stat-lbl">Non-functional</div><div class="stat-val c-red">${b}</div><div class="stat-sub">${Math.round(b/tot*100)}% · score 0</div></div>
+  </div><div class="units-grid">`;
+  UNITS.forEach(u=>{
+    const it=D.filter(d=>d.u===u),n=it.length;
+    const gn=it.filter(d=>d.c>=3).length,an=it.filter(d=>d.c>=1&&d.c<3).length,bn=it.filter(d=>d.c===0).length;
+    h+=`<div class="ucard" onclick="go('${u}')">
+      <div class="ucard-name">${u}</div><div class="ucard-count">${n} items</div>
+      <div class="cbar"><div style="width:${Math.round(gn/n*100)}%;background:#1a7a4a"></div><div style="width:${Math.round(an/n*100)}%;background:#e07b00"></div><div style="width:${Math.round(bn/n*100)}%;background:#c0392b"></div></div>
+      <div class="uc-stats"><span style="color:#1a7a4a">✓ ${gn}</span>${an?`<span style="color:#b06000">⚡ ${an}</span>`:""} ${bn?`<span style="color:#c0392b">✗ ${bn}</span>`:""}</div>
+    </div>`;
+  });
+  h+=`</div><div class="legend"><span><span class="dot" style="background:#1a7a4a"></span>Operational (3–5)</span><span><span class="dot" style="background:#e07b00"></span>Needs attention (1–2)</span><span><span class="dot" style="background:#c0392b"></span>Non-functional (0)</span></div>`;
+  return h;
+}
+
+function renderUnit(u,fac){
+  const all=D.filter(d=>d.u===u);
+  CFS=[...new Set(all.map(d=>d.f))].sort();
+  const items=fac==="all"?all:all.filter(d=>d.f===fac);
+  const n=all.length,g=all.filter(d=>d.c>=3).length,a=all.filter(d=>d.c>=1&&d.c<3).length,b=all.filter(d=>d.c===0).length;
+  const p=getPR(all);
+  let h=`<div class="controls">${mkSel(u)}</div>
+  <div class="stats">
+    <div class="stat"><div class="stat-lbl">Total items</div><div class="stat-val">${n}</div></div>
+    <div class="stat"><div class="stat-lbl">Operational (3–5)</div><div class="stat-val c-green">${g}</div><div class="stat-sub">${Math.round(g/n*100)}%</div></div>
+    <div class="stat"><div class="stat-lbl">Needs attention</div><div class="stat-val c-amber">${a}</div></div>
+    <div class="stat"><div class="stat-lbl">Non-functional</div><div class="stat-val c-red">${b}</div></div>
+  </div>
+  <div><span class="pr-badge ${p.k}">${p.t}</span></div>`;
+  if(CFS.length>1){
+    h+=`<div class="facs"><button class="fb${fac==="all"?" on":""}" onclick="gf(-1)">All (${n})</button>${CFS.map((f,i)=>`<button class="fb${fac===f?" on":""}" onclick="gf(${i})">${f} (${all.filter(d=>d.f===f).length})</button>`).join("")}</div>`;
+  }
+  h+=`<div class="table-wrap"><table><thead><tr><th>Item</th><th>Model</th><th>Year</th><th>Source</th><th>Condition</th><th>Location</th><th>Remarks</th></tr></thead><tbody>`;
+  items.forEach(d=>{
+    const fl=d.r&&d.r.includes("[FLAG]"),rm=fl?d.r.replace("[FLAG] ",""):d.r;
+    h+=`<tr><td class="item-name">${d.i}</td><td class="text-muted">${d.m}</td><td class="text-muted">${d.y||"—"}</td><td class="text-muted">${d.s||"—"}</td><td>${bdg(d.c)}</td><td class="text-muted" style="font-size:12px">${d.l||"—"}</td><td class="text-muted" style="font-size:12px">${fl?'<span class="flg">FLAG</span>':''}${rm}</td></tr>`;
+  });
+  if(!items.length)h+=`<tr><td colspan="7" style="padding:24px;text-align:center;color:#aaa">No items.</td></tr>`;
+  h+=`</tbody></table></div>`;
+  return h;
+}
+
+function go(u){CU=u;CF="all";render();}
+function gf(i){CF=i<0?"all":CFS[i];render();}
+function render(){document.getElementById("root").innerHTML=CU==="all"?renderAll():renderUnit(CU,CF);}
+render();
+</script>
+</body>
+</html>
